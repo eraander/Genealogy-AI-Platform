@@ -612,7 +612,6 @@ def run_sample_batch(filepath: str, sample_limit: int = 5):
     if pred_relations:
       with open(f"proof_of_concept_data/askø_ft_gold.jsonl", "r", encoding="utf-8") as f:
           gold_relations = [json.loads(line) for line in f if line.strip()]
-          print(len(gold_relations), len(pred_relations))
           assert len(gold_relations) == len(pred_relations)
           for i in range(len(gold_relations)):
               gold_rel, pred_rel = gold_relations[i], pred_relations[i]
@@ -624,7 +623,6 @@ def run_sample_batch(filepath: str, sample_limit: int = 5):
               assert gold_rel["relation_type"] == pred_rel.relation_type
       with open(f"proof_of_concept_data/askø_ft_gold_entities.jsonl", "r", encoding="utf-8") as f:
           gold_entities = [json.loads(line) for line in f if line.strip()]
-          print(len(gold_entities), len(pred_entities))
           assert len(gold_entities) == len(pred_entities)
           for i in range(len(gold_entities)):
               gold_ent, pred_ent = gold_entities[i], pred_entities[i]
@@ -639,9 +637,15 @@ def run_sample_batch(filepath: str, sample_limit: int = 5):
               assert gold_ent["position"] == pred_ent.position
               assert gold_ent["marital_status"] == pred_ent.marital_status_raw
               assert gold_ent["estimated_birth_year"] == pred_ent.estimated_birth_year
+      with open(f"proof_of_concept_data/askø_ft_pred.jsonl", "w", encoding="utf-8") as f:
+          for entity in pred_entities:
+              f.write(json.dumps(entity.model_dump(), ensure_ascii=False) + "\n")
+      with open(f"proof_of_concept_data/askø_ft_pred_relations.jsonl", "w", encoding="utf-8") as f:
+          for relation in pred_relations:
+              f.write(json.dumps(relation.model_dump(), ensure_ascii=False) + "\n")
 
       
     
 if __name__ == "__main__":
-    run_sample_batch("proof_of_concept_data/askø_output.jsonl", sample_limit=20)
+    # run_sample_batch("proof_of_concept_data/askø_output.jsonl", sample_limit=20)
     run_sample_batch("census_input.jsonl", sample_limit=25)
